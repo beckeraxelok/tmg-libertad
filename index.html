@@ -223,7 +223,7 @@
   /* ===== SLIDER WITH MARKERS ===== */
   .slider-container {
     position: relative;
-    padding: 28px 0 8px;
+    padding: 64px 0 8px;
   }
 
   .slider {
@@ -261,44 +261,50 @@
     box-shadow: 0 0 0 1px var(--gold);
   }
 
+  /* Markers go ABOVE the slider */
   .slider-marker {
     position: absolute;
-    top: 36px;
+    top: 0;
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90px;
   }
 
-  .slider-marker .tick {
-    width: 1px;
-    height: 10px;
-    background: rgba(255, 255, 255, 0.25);
-    margin: 0 auto;
+  .slider-marker .pct {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    line-height: 1.1;
   }
 
   .slider-marker .label {
-    margin-top: 6px;
-    font-size: 10px;
+    margin-top: 3px;
+    font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 0.5px;
     color: var(--text-muted);
     text-transform: uppercase;
-    white-space: nowrap;
     text-align: center;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
-  .slider-marker .pct {
-    margin-top: 2px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--gold);
-    text-align: center;
+  .slider-marker .tick {
+    width: 1px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    margin-top: 6px;
   }
 
   .slider-bounds {
     display: flex;
     justify-content: space-between;
-    margin-top: 56px;
+    margin-top: 16px;
     font-size: 11px;
     color: var(--text-muted);
     letter-spacing: 0.5px;
@@ -617,6 +623,12 @@
     .chart-wrapper { height: 300px; padding: 16px; }
     .headline-result { padding: 40px 20px; }
     .footer-logo img { height: 32px; }
+
+    /* Slider markers: tighter on mobile, bigger top reserve */
+    .slider-container { padding-top: 88px; }
+    .slider-marker { width: 56px; }
+    .slider-marker .pct { font-size: 11.5px; }
+    .slider-marker .label { font-size: 8px; letter-spacing: 0.2px; white-space: normal; line-height: 1.15; }
   }
 </style>
 </head>
@@ -646,7 +658,7 @@
       <div class="input-label"><span class="input-label-text">Costo de vida mensual</span></div>
       <div class="text-input-wrapper">
         <span class="text-input-prefix">USD</span>
-        <input type="text" inputmode="numeric" class="text-input" id="monthlyExpenses" value="3,500" />
+        <input type="text" inputmode="numeric" class="text-input" id="monthlyExpenses" value="" placeholder="0" />
       </div>
     </div>
 
@@ -654,14 +666,14 @@
       <div class="input-label"><span class="input-label-text">Costo de vida anual</span></div>
       <div class="text-input-wrapper readonly">
         <span class="text-input-prefix">USD</span>
-        <div class="text-input-static" id="annualExpenses">42,000</div>
+        <div class="text-input-static" id="annualExpenses">0</div>
       </div>
       <div class="input-helper">12 × tu costo mensual</div>
     </div>
 
     <div class="headline-result">
       <div class="headline-result-label">Necesitás tener invertido</div>
-      <div class="headline-result-value" id="targetPatrimony">$1,050,000</div>
+      <div class="headline-result-value" id="targetPatrimony">$0</div>
       <div class="headline-result-sub">para alcanzar la libertad financiera</div>
     </div>
 
@@ -684,7 +696,7 @@
       <div class="input-label"><span class="input-label-text">Capital invertido o para invertir hoy</span></div>
       <div class="text-input-wrapper">
         <span class="text-input-prefix">USD</span>
-        <input type="text" inputmode="numeric" class="text-input" id="initialInvestment" value="10,000" />
+        <input type="text" inputmode="numeric" class="text-input" id="initialInvestment" value="" placeholder="0" />
       </div>
       <div class="input-helper">Lo que ya tenés invertido o querés invertir hoy para arrancar.</div>
     </div>
@@ -693,7 +705,7 @@
       <div class="input-label"><span class="input-label-text">Aporte mensual</span></div>
       <div class="text-input-wrapper">
         <span class="text-input-prefix">USD</span>
-        <input type="text" inputmode="numeric" class="text-input" id="monthlyContribution" value="1,500" />
+        <input type="text" inputmode="numeric" class="text-input" id="monthlyContribution" value="" placeholder="0" />
       </div>
       <div class="input-helper">Lo que vas a sumar al portfolio cada mes, de forma sostenida.</div>
     </div>
@@ -707,14 +719,14 @@
         <input type="range" class="slider" id="annualReturn" min="2" max="35" value="8" step="0.5" />
         <!-- Markers: positions calculated as (val-2)/(35-2)*100% -->
         <div class="slider-marker" style="left: 7.58%;">
-          <div class="tick"></div>
-          <div class="label">Bono Tesoro 10y</div>
           <div class="pct">~4.5%</div>
+          <div class="label">Bono Tesoro 10y</div>
+          <div class="tick"></div>
         </div>
         <div class="slider-marker" style="left: 24.24%;">
-          <div class="tick"></div>
-          <div class="label">S&amp;P 500</div>
           <div class="pct">~10%</div>
+          <div class="label">S&amp;P 500</div>
+          <div class="tick"></div>
         </div>
         <div class="slider-bounds">
           <span>2%</span>
@@ -728,9 +740,9 @@
       <div class="info-box-text"><strong>A mayor rendimiento esperado, mayor el riesgo que estás asumiendo.</strong></div>
       <div class="risk-list">
         <div class="risk-item"><span class="dot low"></span><span><strong>Conservador</strong> <span class="range">5–7%</span></span></div>
-        <div class="risk-item"><span class="dot mid"></span><span><strong>Balanceado</strong> <span class="range">7–9%</span></span></div>
-        <div class="risk-item"><span class="dot high"></span><span><strong>Agresivo</strong> <span class="range">9–12%</span></span></div>
-        <div class="risk-item"><span class="dot extreme"></span><span><strong>+12%</strong> <span class="range">riesgo elevado</span></span></div>
+        <div class="risk-item"><span class="dot mid"></span><span><strong>Balanceado</strong> <span class="range">7–10%</span></span></div>
+        <div class="risk-item"><span class="dot high"></span><span><strong>Agresivo</strong> <span class="range">11–19%</span></span></div>
+        <div class="risk-item"><span class="dot extreme"></span><span><strong>Riesgo elevado</strong> <span class="range">+20%</span></span></div>
       </div>
     </div>
   </section>
@@ -747,7 +759,7 @@
     <div class="plan-summary">
       <div class="summary-card">
         <div class="summary-card-label">Aporte mensual</div>
-        <div class="summary-card-value" id="cardContribution">$1,500</div>
+        <div class="summary-card-value" id="cardContribution">$0</div>
         <div class="summary-card-sub">cada mes, sostenido</div>
       </div>
       <div class="summary-card">
@@ -756,15 +768,15 @@
         <div class="summary-card-sub">anual esperado</div>
       </div>
       <div class="summary-card highlight">
-        <div class="summary-card-label">Tu objetivo</div>
-        <div class="summary-card-value" id="cardTarget">$1,050,000</div>
-        <div class="summary-card-sub">libertad financiera</div>
+        <div class="summary-card-label">Libertad Financiera</div>
+        <div class="summary-card-value" id="cardTarget">$0</div>
+        <div class="summary-card-sub">tu número objetivo</div>
       </div>
     </div>
 
     <div class="time-result">
-      <div class="time-result-label" id="timeLabel">Llegás a tu libertad en</div>
-      <div class="time-result-value" id="yearsToFreedom">22 años</div>
+      <div class="time-result-label" id="timeLabel">Completá los datos para ver el resultado</div>
+      <div class="time-result-value" id="yearsToFreedom">—</div>
     </div>
 
     <div class="alert warn" id="alertWarn">
@@ -885,9 +897,9 @@
   };
 
   const state = {
-    monthlyExpenses: 3500,
-    initialInvestment: 10000,
-    monthlyContribution: 1500,
+    monthlyExpenses: 0,
+    initialInvestment: 0,
+    monthlyContribution: 0,
     annualReturn: 8,
   };
 
@@ -985,11 +997,17 @@
     alertWarn.classList.remove("visible");
     alertSuccess.classList.remove("visible");
 
-    if (r.alreadyFree) {
+    // Empty state: nothing entered yet
+    const isEmpty = r.monthly === 0 && r.PV === 0 && r.PMT === 0;
+
+    if (isEmpty) {
+      labelEl.textContent = "Completá los datos para ver el resultado";
+      yearsEl.textContent = "—";
+    } else if (r.alreadyFree) {
       labelEl.textContent = "Tu situación actual";
       yearsEl.textContent = "Ya estás libre";
       alertSuccess.classList.add("visible");
-      alertSuccessText.textContent = "Tu capital actual de " + fmtFull(r.PV) + " ya supera tu número (" + fmtFull(r.target) + "). Con el portfolio correcto, podrías vivir de los rendimientos. La pregunta ahora es cómo construirlo y proteger ese patrimonio en el tiempo.";
+      alertSuccessText.textContent = "Tu capital actual de " + fmtFull(r.PV) + " ya supera tu número de Libertad Financiera (" + fmtFull(r.target) + "). Con el portfolio correcto, podrías vivir de los rendimientos. La pregunta ahora es cómo construirlo y proteger ese patrimonio en el tiempo.";
     } else if (!r.achievable) {
       labelEl.textContent = "Plan no alcanzable";
       yearsEl.textContent = "No llegás";
@@ -1111,7 +1129,7 @@
               generateLabels: (chart) => {
                 const baseLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
                 baseLabels.push({
-                  text: "Tu número (libertad)",
+                  text: "Libertad Financiera",
                   fillStyle: "#C5A55A",
                   strokeStyle: "#C5A55A",
                   lineWidth: 0,
@@ -1180,9 +1198,9 @@
 
     const msg =
       "Hola Axel! Acabo de usar tu calculadora de libertad financiera.\n\n" +
-      "• Mi número: " + fmtFull(result.target) + "\n" +
+      "• Mi número de Libertad Financiera: " + fmtFull(result.target) + "\n" +
       "• Capital actual: " + fmtFull(result.PV) + "\n" +
-      "• Aporte mensual: " + fmtFull(result.PMT) + "\n" +
+      "• Puedo Invertir por mes: " + fmtFull(result.PMT) + "\n" +
       "• Rendimiento esperado: " + state.annualReturn.toFixed(1) + "%\n" +
       "• Tiempo estimado: " + timeText + "\n\n" +
       "Quiero que me ayudes a armar el plan para llegar (o llegar antes).";
