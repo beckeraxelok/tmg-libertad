@@ -223,7 +223,7 @@
   /* ===== SLIDER WITH MARKERS ===== */
   .slider-container {
     position: relative;
-    padding: 64px 0 8px;
+    padding: 60px 0 60px;
   }
 
   .slider {
@@ -250,6 +250,8 @@
     border: 3px solid var(--bg);
     box-shadow: 0 0 0 1px var(--gold);
     transition: all 0.15s ease;
+    position: relative;
+    z-index: 3;
   }
   .slider::-webkit-slider-thumb:hover { background: var(--gold-bright); transform: scale(1.1); }
   .slider::-moz-range-thumb {
@@ -259,19 +261,28 @@
     cursor: pointer;
     border: 3px solid var(--bg);
     box-shadow: 0 0 0 1px var(--gold);
+    position: relative;
+    z-index: 3;
   }
 
-  /* Markers go ABOVE the slider */
+  /* Markers — one above, one below the slider track */
   .slider-marker {
     position: absolute;
-    top: 0;
     transform: translateX(-50%);
     pointer-events: none;
     z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 90px;
+    width: 110px;
+  }
+
+  .slider-marker.marker-top {
+    top: 0;
+  }
+
+  .slider-marker.marker-bottom {
+    bottom: 24px; /* leave room for slider-bounds */
   }
 
   .slider-marker .pct {
@@ -294,17 +305,31 @@
     white-space: nowrap;
   }
 
-  .slider-marker .tick {
-    width: 1px;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.3);
-    margin-top: 6px;
+  .slider-marker .label .full { display: inline; }
+  .slider-marker .label .short { display: none; }
+
+  /* Vertical line connecting label to the slider track */
+  .slider-marker .line {
+    width: 1.5px;
+    background: var(--gold);
+    opacity: 0.55;
+    border-radius: 1px;
+  }
+
+  .slider-marker.marker-top .line {
+    margin-top: 8px;
+    height: 24px; /* reaches the slider track */
+  }
+
+  .slider-marker.marker-bottom .line {
+    margin-bottom: 8px;
+    height: 24px;
   }
 
   .slider-bounds {
     display: flex;
     justify-content: space-between;
-    margin-top: 16px;
+    margin-top: 12px;
     font-size: 11px;
     color: var(--text-muted);
     letter-spacing: 0.5px;
@@ -528,6 +553,32 @@
     text-align: center;
   }
 
+  /* Inline CTA after Step 2 — softer, more compact than the final CTA */
+  .inline-cta {
+    margin-top: 40px;
+    padding: 36px 32px;
+    background: linear-gradient(135deg, rgba(197, 165, 90, 0.08) 0%, rgba(197, 165, 90, 0.02) 100%);
+    border: 1px solid rgba(197, 165, 90, 0.25);
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .inline-cta-text {
+    font-family: var(--serif);
+    font-size: clamp(18px, 2.4vw, 22px);
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text);
+    max-width: 560px;
+    margin: 0 auto 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .inline-cta-text em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
   .cta-eyebrow {
     font-size: 11px;
     font-weight: 700;
@@ -572,6 +623,7 @@
     border-radius: 4px;
     transition: all 0.2s ease;
     border: 1px solid var(--gold);
+    white-space: nowrap;
   }
 
   .cta-button:hover {
@@ -623,12 +675,19 @@
     .chart-wrapper { height: 300px; padding: 16px; }
     .headline-result { padding: 40px 20px; }
     .footer-logo img { height: 32px; }
+    .inline-cta { padding: 28px 20px; margin-top: 32px; }
+    .inline-cta-text { font-size: 18px; margin-bottom: 20px; }
+    .cta-button { padding: 16px 24px; font-size: 14px; }
 
-    /* Slider markers: tighter on mobile, bigger top reserve */
-    .slider-container { padding-top: 88px; }
-    .slider-marker { width: 56px; }
-    .slider-marker .pct { font-size: 11.5px; }
-    .slider-marker .label { font-size: 8px; letter-spacing: 0.2px; white-space: normal; line-height: 1.15; }
+    /* Slider markers: tighter on mobile */
+    .slider-container { padding: 56px 0 56px; }
+    .slider-marker { width: 70px; }
+    .slider-marker .pct { font-size: 12px; }
+    .slider-marker .label { font-size: 9px; letter-spacing: 0.3px; }
+    .slider-marker .label .full { display: none; }
+    .slider-marker .label .short { display: inline; }
+    .slider-marker.marker-top .line,
+    .slider-marker.marker-bottom .line { height: 20px; }
   }
 </style>
 </head>
@@ -716,21 +775,23 @@
         <span class="input-label-value" id="returnLabel">8.0%</span>
       </div>
       <div class="slider-container">
-        <input type="range" class="slider" id="annualReturn" min="2" max="35" value="8" step="0.5" />
-        <!-- Markers: positions calculated as (val-2)/(35-2)*100% -->
-        <div class="slider-marker" style="left: 7.58%;">
+        <input type="range" class="slider" id="annualReturn" min="2" max="30" value="8" step="0.5" />
+        <!-- Markers: positions calculated as (val-2)/(30-2)*100% -->
+        <!-- Bono va ARRIBA del slider -->
+        <div class="slider-marker marker-top" style="left: 8.93%;">
           <div class="pct">~4.5%</div>
-          <div class="label">Bono Tesoro 10y</div>
-          <div class="tick"></div>
+          <div class="label"><span class="full">Bono Tesoro 10y</span><span class="short">Bono 10y</span></div>
+          <div class="line"></div>
         </div>
-        <div class="slider-marker" style="left: 24.24%;">
+        <!-- S&P 500 va ABAJO del slider -->
+        <div class="slider-marker marker-bottom" style="left: 28.57%;">
+          <div class="line"></div>
           <div class="pct">~10%</div>
           <div class="label">S&amp;P 500</div>
-          <div class="tick"></div>
         </div>
         <div class="slider-bounds">
           <span>2%</span>
-          <span>35%</span>
+          <span>30%</span>
         </div>
       </div>
     </div>
@@ -744,6 +805,17 @@
         <div class="risk-item"><span class="dot high"></span><span><strong>Agresivo</strong> <span class="range">11–19%</span></span></div>
         <div class="risk-item"><span class="dot extreme"></span><span><strong>Riesgo elevado</strong> <span class="range">+20%</span></span></div>
       </div>
+    </div>
+
+    <!-- INLINE CTA after Step 2 -->
+    <div class="inline-cta">
+      <p class="inline-cta-text">Si querés que te ayude a armar el plan para conseguir la <em>Libertad Financiera</em></p>
+      <a class="cta-button" id="whatsappCtaInline" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Hablemos por WhatsApp
+      </a>
     </div>
   </section>
 
@@ -1189,24 +1261,46 @@
 
   function updateCta(result) {
     const phone = "5491171153824";
+    const isEmpty = result.monthly === 0 && result.PV === 0 && result.PMT === 0;
 
+    // ===== Inline CTA (after Step 2) — based on what they've entered so far =====
+    let inlineMsg;
+    if (isEmpty) {
+      inlineMsg = "Hola Axel! Estoy usando tu calculadora de libertad financiera y quiero que me ayudes a armar el plan para alcanzarla.";
+    } else {
+      const lines = ["Hola Axel! Estoy armando mi plan de libertad financiera con tu calculadora.\n"];
+      if (result.monthly > 0) lines.push("• Mi número de Libertad Financiera: " + fmtFull(result.target));
+      if (result.PV > 0) lines.push("• Capital actual: " + fmtFull(result.PV));
+      if (result.PMT > 0) lines.push("• Puedo Invertir por mes: " + fmtFull(result.PMT));
+      lines.push("• Rendimiento esperado: " + state.annualReturn.toFixed(1) + "%");
+      lines.push("\nQuiero que me ayudes a armar el plan para conseguirlo.");
+      inlineMsg = lines.join("\n");
+    }
+    document.getElementById("whatsappCtaInline").href =
+      "https://wa.me/" + phone + "?text=" + encodeURIComponent(inlineMsg);
+
+    // ===== Final CTA (after Step 3) — full result with time =====
     let timeText;
     if (result.alreadyFree) timeText = "Ya alcanzado con capital actual";
     else if (!result.achievable) timeText = "No alcanzable con plan actual";
     else if (result.tooLong) timeText = "Más de 80 años";
     else timeText = formatYearsAndMonths(result.years, result.months);
 
-    const msg =
-      "Hola Axel! Acabo de usar tu calculadora de libertad financiera.\n\n" +
-      "• Mi número de Libertad Financiera: " + fmtFull(result.target) + "\n" +
-      "• Capital actual: " + fmtFull(result.PV) + "\n" +
-      "• Puedo Invertir por mes: " + fmtFull(result.PMT) + "\n" +
-      "• Rendimiento esperado: " + state.annualReturn.toFixed(1) + "%\n" +
-      "• Tiempo estimado: " + timeText + "\n\n" +
-      "Quiero que me ayudes a armar el plan para llegar (o llegar antes).";
-
-    const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
-    document.getElementById("whatsappCta").href = url;
+    let finalMsg;
+    if (isEmpty) {
+      finalMsg = "Hola Axel! Estoy usando tu calculadora de libertad financiera y quiero que me ayudes a armar el plan para alcanzarla.";
+    } else {
+      finalMsg =
+        "Hola Axel! Acabo de usar tu calculadora de libertad financiera.\n\n" +
+        "• Mi número de Libertad Financiera: " + fmtFull(result.target) + "\n" +
+        "• Capital actual: " + fmtFull(result.PV) + "\n" +
+        "• Puedo Invertir por mes: " + fmtFull(result.PMT) + "\n" +
+        "• Rendimiento esperado: " + state.annualReturn.toFixed(1) + "%\n" +
+        "• Tiempo estimado: " + timeText + "\n\n" +
+        "Quiero que me ayudes a armar el plan para llegar (o llegar antes).";
+    }
+    document.getElementById("whatsappCta").href =
+      "https://wa.me/" + phone + "?text=" + encodeURIComponent(finalMsg);
   }
 
   function bindFormattedInput(id, key) {
